@@ -5,14 +5,18 @@ import os
 import re
 import threading
 import time
+from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 app = FastAPI(title="Raksha Connect API", version="1.0.0")
+FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 
 origins = os.getenv("ALLOWED_ORIGINS", "*").split(",")
 app.add_middleware(
@@ -328,6 +332,9 @@ def _search_area(query):
 
 @app.get("/")
 def root():
+    index_file = FRONTEND_DIST / "index.html"
+    if index_file.is_file():
+        return FileResponse(index_file)
     return {"name": "Raksha Connect", "status": "running"}
 
 
@@ -377,3 +384,7 @@ def nearby_places(lat: str, lon: str, radius: str = "5000", kind: str = "hospita
     except MapProviderError as error:
         raise HTTPException(status_code=503, detail=str(error)) from error
     return {"places": places, "source": "OpenStreetMap contributors"}
+
+
+if FRONTEND_DIST.is_dir():
+    app.mount("/", StaticFiles(directory=FRONTEND_DIST, html=True), name="frontend")

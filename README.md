@@ -80,15 +80,9 @@ You must first deploy the PWA to a stable HTTPS domain. A local `localhost` addr
 
 For a TWA to show the website without browser UI, the Android package must be associated with the website using Digital Asset Links. PWABuilder's generated project and setup instructions guide you through adding the correct `/.well-known/assetlinks.json` file. Do not copy a sample fingerprint: use the SHA-256 fingerprint of the actual signing certificate for your package.
 
-## Deploy on Render (frontend)
+## Deploy on Render
 
-Create a **Static Site** in Render:
-
-- Root directory: `frontend`
-- Build command: `npm install && npm run build`
-- Publish directory: `dist`
-
-After deployment, use the Render HTTPS URL in Chrome or PWABuilder. If you use a custom domain later, keep the domain stable once the APK is published.
+This repository includes a Render Blueprint and Dockerfile. In Render, choose **New → Blueprint**, connect `rkyash34/raskha`, and apply `render.yaml`. It builds the frontend and serves it with the FastAPI API from one web service. After the first deploy, use the HTTPS service URL in Chrome or PWABuilder. The free instance may spin down after inactivity.
 
 ## Important safety and privacy limitations
 
